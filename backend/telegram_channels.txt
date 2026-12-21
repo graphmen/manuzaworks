@@ -1,0 +1,10 @@
+# Public Telegram channels to auto-sync into Manuza Works every 30 minutes (ZERO my.telegram.org API keys needed!)
+# Add one channel username or t.me/ link per line (lines starting with # are ignored).
+# Examples of popular Russian/Global remote IT, Python, Data & GIS channels (add or replace with channels from your folder):
+remoteit
+python_jobs
+gis_jobs
+geojobs
+remote_devs
+forwebdev
+datajobschannel

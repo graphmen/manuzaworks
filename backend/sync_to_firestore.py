@@ -11,7 +11,9 @@ import hashlib
 import os
 import re
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any, Dict, List
+from bs4 import BeautifulSoup
 from dotenv import load_dotenv
 import httpx
 
@@ -27,6 +29,7 @@ FIRESTORE_BASE = f"https://firestore.googleapis.com/v1/projects/{PROJECT_ID}/dat
 TELEGRAM_API_ID = os.getenv("TELEGRAM_API_ID", "").strip()
 TELEGRAM_API_HASH = os.getenv("TELEGRAM_API_HASH", "").strip()
 TELEGRAM_STRING_SESSION = os.getenv("TELEGRAM_STRING_SESSION", "").strip()
+TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
 TELEGRAM_FOLDER_LINKS = [
     u.strip()
     for u in os.getenv(
@@ -36,6 +39,7 @@ TELEGRAM_FOLDER_LINKS = [
     if u.strip()
 ]
 TELEGRAM_CHANNELS = [c.strip() for c in os.getenv("TELEGRAM_CHANNELS", "").split(",") if c.strip()]
+CHANNELS_FILE = Path(__file__).resolve().parent / "telegram_channels.txt"
 
 _URL_RE = re.compile(r"https?://[^\s]+")
 
@@ -130,11 +134,114 @@ async def fetch_telegram_folder_jobs() -> List[Dict[str, Any]]:
     return items
 
 
+async def fetch_public_telegram_web_jobs() -> List[Dict[str, Any]]:
+    """Zero-API-key fetch of public Telegram channels via https://t.me/s/<username>."""
+    channels = list(TELEGRAM_CHANNELS)
+    if CHANNELS_FILE.exists():
+        for line in CHANNELS_FILE.read_text(encoding="utf-8").splitlines():
+            clean = line.strip()
+            if not clean or clean.startswith("#"):
+                continue
+            clean = re.sub(r"^https?://t\.me/(?:s/)?", "", clean).lstrip("@").split("/")[0].strip()
+            if clean and clean not in channels:
+                channels.append(clean)
+
+    if not channels:
+        return []
+
+    items: List[Dict[str, Any]] = []
+    headers = {"User-Agent": "Mozilla/5.0 (compatible; ManuzaWorks/1.0)"}
+    async with httpx.AsyncClient(headers=headers, follow_redirects=True, timeout=15.0) as client:
+        for ch in channels:
+            try:
+                r = await client.get(f"https://t.me/s/{ch}")
+                if r.status_code != 200:
+                    continue
+                soup = BeautifulSoup(r.text, "html.parser")
+                wraps = soup.select(".tgme_widget_message_wrap")[-12:]
+                for w in wraps:
+                    msg_div = w.select_one(".tgme_widget_message")
+                    text_el = w.select_one(".tgme_widget_message_text")
+                    if not msg_div or not text_el:
+                        continue
+                    raw = text_el.get_text("\n", strip=True)
+                    if len(raw) < 40:
+                        continue
+                    post_attr = msg_div.get("data-post", "")
+                    msg_id = post_attr.split("/")[-1] if "/" in post_attr else hashlib.sha256(raw.encode()).hexdigest()[:12]
+                    lines = [ln.strip() for ln in raw.splitlines() if ln.strip()]
+                    first_line = lines[0][:140] if lines else f"Telegram Job (@{ch})"
+                    items.append(
+                        {
+                            "external_id": f"tgweb:{ch}:{msg_id}",
+                            "source": "telegram",
+                            "source_channel": f"@{ch}",
+                            "title": first_line,
+                            "company": f"Telegram · @{ch}",
+                            "location": "Remote",
+                            "url": f"https://t.me/{ch}/{msg_id}",
+                            "description": raw[:2400],
+                            "salary": None,
+                            "published_at": datetime.now(timezone.utc),
+                        }
+                    )
+            except Exception:
+                continue
+
+    print(f"Fetched {len(items)} public Telegram posts from {len(channels)} channels (zero API keys).")
+    return items
+
+
+async def fetch_botfather_inbox_jobs() -> List[Dict[str, Any]]:
+    """Pull any job messages Manuel forwarded to his @BotFather bot (zero my.telegram.org needed)."""
+    if not TELEGRAM_BOT_TOKEN:
+        return []
+    items: List[Dict[str, Any]] = []
+    try:
+        async with httpx.AsyncClient(timeout=15.0) as client:
+            r = await client.get(f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/getUpdates?limit=50")
+            if r.status_code != 200:
+                return []
+            for upd in r.json().get("result", []):
+                msg = upd.get("message") or upd.get("channel_post") or {}
+                raw = (msg.get("text") or msg.get("caption") or "").strip()
+                if len(raw) < 25:
+                    continue
+                uid = upd.get("update_id")
+                lines = [ln.strip() for ln in raw.splitlines() if ln.strip()]
+                first_line = lines[0][:140] if lines else "Forwarded Telegram Job"
+                m_url = _URL_RE.search(raw)
+                items.append(
+                    {
+                        "external_id": f"tgbot:{uid}",
+                        "source": "telegram",
+                        "source_channel": "Forwarded to Bot",
+                        "title": first_line,
+                        "company": "Telegram Bot Inbox",
+                        "location": "Remote",
+                        "url": m_url.group(0) if m_url else TELEGRAM_FOLDER_LINKS[0],
+                        "description": raw[:2400],
+                        "salary": None,
+                        "published_at": datetime.now(timezone.utc),
+                    }
+                )
+    except Exception:
+        pass
+    if items:
+        print(f"Fetched {len(items)} forwarded job posts from @BotFather inbox.")
+    return items
+
+
 async def sync_all_to_firestore():
     web_jobs = await fetch_all_reputable_sources()
-    tg_jobs = await fetch_telegram_folder_jobs()
-    raw_jobs = tg_jobs + web_jobs
-    print(f"Total fetched: {len(raw_jobs)} ({len(tg_jobs)} Telegram + {len(web_jobs)} global remote APIs).")
+    tg_folder_jobs = await fetch_telegram_folder_jobs()
+    tg_public_jobs = await fetch_public_telegram_web_jobs()
+    tg_bot_jobs = await fetch_botfather_inbox_jobs()
+    raw_jobs = tg_bot_jobs + tg_folder_jobs + tg_public_jobs + web_jobs
+    print(
+        f"Total fetched: {len(raw_jobs)} "
+        f"(Telegram: {len(tg_bot_jobs) + len(tg_folder_jobs) + len(tg_public_jobs)}, Global APIs: {len(web_jobs)})."
+    )
 
     written = 0
     high_matches = 0
