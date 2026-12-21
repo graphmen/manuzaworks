@@ -27,7 +27,14 @@ FIRESTORE_BASE = f"https://firestore.googleapis.com/v1/projects/{PROJECT_ID}/dat
 TELEGRAM_API_ID = os.getenv("TELEGRAM_API_ID", "").strip()
 TELEGRAM_API_HASH = os.getenv("TELEGRAM_API_HASH", "").strip()
 TELEGRAM_STRING_SESSION = os.getenv("TELEGRAM_STRING_SESSION", "").strip()
-TELEGRAM_FOLDER_LINK = os.getenv("TELEGRAM_FOLDER_LINK", "https://t.me/addlist/UN5EE-qR30cyMDFk").strip()
+TELEGRAM_FOLDER_LINKS = [
+    u.strip()
+    for u in os.getenv(
+        "TELEGRAM_FOLDER_LINK",
+        "https://t.me/addlist/UN5EE-qR30cyMDFk,https://t.me/addlist/sJA0PSzsKLEzMzQy",
+    ).split(",")
+    if u.strip()
+]
 TELEGRAM_CHANNELS = [c.strip() for c in os.getenv("TELEGRAM_CHANNELS", "").split(",") if c.strip()]
 
 _URL_RE = re.compile(r"https?://[^\s]+")
@@ -70,17 +77,18 @@ async def fetch_telegram_folder_jobs() -> List[Dict[str, Any]]:
             return []
 
         watched = list(TELEGRAM_CHANNELS)
-        slug_match = re.search(r"addlist/([A-Za-z0-9_\-]+)", TELEGRAM_FOLDER_LINK)
-        if slug_match:
-            try:
-                invite = await client(CheckChatlistInviteRequest(slug=slug_match.group(1)))
-                for ch in getattr(invite, "chats", []) or []:
-                    ident = getattr(ch, "username", None) or getattr(ch, "id", None)
-                    if ident and ident not in watched:
-                        watched.append(ident)
-                print(f"Resolved {len(watched)} Telegram channels from folder {TELEGRAM_FOLDER_LINK}")
-            except Exception as exc:
-                print(f"Folder resolve note: {exc}")
+        for fl_link in TELEGRAM_FOLDER_LINKS:
+            slug_match = re.search(r"addlist/([A-Za-z0-9_\-]+)", fl_link)
+            if slug_match:
+                try:
+                    invite = await client(CheckChatlistInviteRequest(slug=slug_match.group(1)))
+                    for ch in getattr(invite, "chats", []) or []:
+                        ident = getattr(ch, "username", None) or getattr(ch, "id", None)
+                        if ident and ident not in watched:
+                            watched.append(ident)
+                    print(f"Resolved Telegram folder {fl_link} (total channels so far: {len(watched)})")
+                except Exception as exc:
+                    print(f"Folder resolve note ({fl_link}): {exc}")
 
         for ch in watched:
             try:
@@ -96,7 +104,7 @@ async def fetch_telegram_folder_jobs() -> List[Dict[str, Any]]:
                     post_link = (
                         f"https://t.me/{entity.username}/{msg.id}"
                         if getattr(entity, "username", None)
-                        else (m_url.group(0) if m_url else TELEGRAM_FOLDER_LINK)
+                        else (m_url.group(0) if m_url else TELEGRAM_FOLDER_LINKS[0])
                     )
                     ext_id = f"telegram:{ch_name}:{msg.id}"
                     items.append(
