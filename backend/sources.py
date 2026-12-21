@@ -2,6 +2,7 @@
 
 import hashlib
 import html
+import os
 import re
 from datetime import datetime, timezone
 from typing import Any, Dict, List
@@ -238,6 +239,65 @@ async def fetch_wwr_rss(client: httpx.AsyncClient) -> List[Dict[str, Any]]:
     return items
 
 
+async def fetch_hh_ru(client: httpx.AsyncClient) -> List[Dict[str, Any]]:
+    """Official HeadHunter (hh.ru) API — remote GIS, Python, Data & React roles (requires free HH_ACCESS_TOKEN)."""
+    token = os.getenv("HH_ACCESS_TOKEN", "").strip()
+    if not token:
+        return []
+
+    hh_headers = {
+        "HH-User-Agent": "ManuzaWorks/1.0 (manuza3993@gmail.com)",
+        "Authorization": f"Bearer {token}",
+    }
+    queries = [
+        "GIS OR QGIS OR PostGIS OR ГИС",
+        "Python FastAPI PostgreSQL",
+        "React TypeScript",
+        "Data Analyst Python SQL",
+    ]
+    items: List[Dict[str, Any]] = []
+    for q in queries:
+        try:
+            r = await client.get(
+                "https://api.hh.ru/vacancies",
+                params={"text": q, "schedule": "remote", "per_page": 15, "order_by": "publication_time"},
+                headers=hh_headers,
+                timeout=15.0,
+            )
+            if r.status_code != 200:
+                continue
+            for v in r.json().get("items", []):
+                sal = v.get("salary")
+                salary_str = None
+                if isinstance(sal, dict):
+                    s_from, s_to, cur = sal.get("from"), sal.get("to"), sal.get("currency", "")
+                    if s_from and s_to:
+                        salary_str = f"{s_from:,}–{s_to:,} {cur}"
+                    elif s_from:
+                        salary_str = f"from {s_from:,} {cur}"
+                    elif s_to:
+                        salary_str = f"up to {s_to:,} {cur}"
+                snip = v.get("snippet") or {}
+                desc = _clean_html(f"{snip.get('requirement') or ''} {snip.get('responsibility') or ''}")
+                items.append(
+                    {
+                        "external_id": f"hh:{v.get('id')}",
+                        "source": "hh_ru",
+                        "source_channel": "HeadHunter (hh.ru)",
+                        "title": v.get("name", ""),
+                        "company": (v.get("employer") or {}).get("name", "hh.ru Employer"),
+                        "location": f"Remote ({(v.get('area') or {}).get('name', 'Russia/CIS')})",
+                        "url": v.get("alternate_url", ""),
+                        "description": desc or v.get("name", ""),
+                        "salary": salary_str,
+                        "published_at": _parse_iso(v.get("published_at", "")),
+                    }
+                )
+        except Exception:
+            continue
+    return items
+
+
 async def fetch_all_reputable_sources() -> List[Dict[str, Any]]:
     """Concurrently fetch all reputable remote GIS, M&E, NGO, and IT sources."""
     import asyncio
@@ -250,6 +310,7 @@ async def fetch_all_reputable_sources() -> List[Dict[str, Any]]:
             fetch_jobicy(client),
             fetch_arbeitnow(client),
             fetch_wwr_rss(client),
+            fetch_hh_ru(client),
             return_exceptions=True,
         )
 

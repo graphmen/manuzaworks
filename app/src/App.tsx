@@ -37,6 +37,7 @@ const SOURCE_LABELS: Record<string, string> = {
   all: 'All Sources',
   reliefweb: 'ReliefWeb (UN/NGO)',
   telegram: 'Telegram Folder',
+  hh_ru: 'HeadHunter (hh.ru)',
   whatsapp: 'WhatsApp Group',
   remotive: 'Remotive',
   remoteok: 'RemoteOK',
@@ -260,7 +261,7 @@ export default function App() {
 
   const sourcePills = useMemo(() => {
     const counts = stats?.by_source || {};
-    const keys = ['all', 'reliefweb', 'telegram', 'whatsapp', 'remotive', 'remoteok', 'jobicy', 'weworkremotely', 'arbeitnow'];
+    const keys = ['all', 'reliefweb', 'telegram', 'hh_ru', 'whatsapp', 'remotive', 'remoteok', 'jobicy', 'weworkremotely', 'arbeitnow'];
     return keys.map((k) => ({
       key: k,
       label: SOURCE_LABELS[k] || k,
