@@ -1,10 +1,22 @@
-# Public Telegram channels to auto-sync into Manuza Works every 30 minutes (ZERO my.telegram.org API keys needed!)
+# Public Telegram channels auto-synced into Manuza Works every 30 minutes (ZERO my.telegram.org API keys needed!)
 # Add one channel username or t.me/ link per line (lines starting with # are ignored).
-# Examples of popular Russian/Global remote IT, Python, Data & GIS channels (add or replace with channels from your folder):
-remoteit
-python_jobs
+
+# --- Runello.ru Network (Remote Python, Data Science, Backend, Frontend, Web & Mobile) ---
+runello_jobs
+runello_rus_python
+runello_rus_datascience
+runello_rus_backend
+runello_rus_frontend
+runello_rus_javascript
+runello_rus_typescript
+runello_rus_webdevelopment
+runello_rus_mobileappdevelopment
+
+# --- GIS, Earth Observation & General Remote Tech ---
 gis_jobs
 geojobs
+remoteit
+python_jobs
 remote_devs
 forwebdev
 datajobschannel
