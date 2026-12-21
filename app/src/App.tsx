@@ -53,9 +53,9 @@ const SAMPLE_RUSSIAN_JOB = `Удаленная работа: GIS / Python Раз
 Подробнее: https://t.me/addlist/UN5EE-qR30cyMDFk`;
 
 function matchBadgeClasses(score: number) {
-  if (score >= 75) return 'bg-emerald-50 text-emerald-800 border-emerald-200';
-  if (score >= 55) return 'bg-amber-50 text-amber-800 border-amber-200';
-  return 'bg-slate-100 text-slate-700 border-slate-200';
+  if (score >= 75) return 'bg-[#ECF4EE] text-[#14532D] border-[#BFD9C6]';
+  if (score >= 55) return 'bg-[#FEF8E1] text-[#7A5A06] border-[#F1D77A]';
+  return 'bg-[#EFEBE1] text-slate-700 border-[#E2DDD1]';
 }
 
 function BrandLogo({ size = 34 }: { size?: number }) {
@@ -67,7 +67,7 @@ function BrandLogo({ size = 34 }: { size?: number }) {
       alt="Manuza Works"
       width={size}
       height={size}
-      className="rounded-lg border border-slate-200 object-cover shrink-0"
+      className="rounded-lg border border-[#E2DDD1] object-cover shrink-0"
       style={{ width: size, height: size }}
     />
   );
@@ -271,22 +271,22 @@ export default function App() {
   const hasCyrillicPreview = /[\u0400-\u04FF]/.test(captureText);
 
   return (
-    <div className="min-h-screen flex flex-col md:flex-row bg-[#F8FAFC] text-slate-900">
+    <div className="min-h-screen flex flex-col md:flex-row bg-[#FAF8F3] text-[#142219]">
       {/* DESKTOP SIDEBAR — Clean White Enterprise Shell */}
-      <aside className="hidden md:flex md:flex-col md:w-64 shrink-0 border-r border-slate-200 bg-white sticky top-0 h-screen p-5 justify-between">
+      <aside className="hidden md:flex md:flex-col md:w-64 shrink-0 border-r border-[#E2DDD1] bg-white sticky top-0 h-screen p-5 justify-between">
         <div className="space-y-6">
           <div className="flex items-center gap-3">
             <BrandLogo size={36} />
             <div>
-              <h1 className="text-base font-bold text-slate-900 leading-tight">Manuza Works</h1>
-              <p className="text-xs text-slate-500">Remote GIS & IT Jobs</p>
+              <h1 className="text-base font-bold text-[#142219] leading-tight">Manuza Works</h1>
+              <p className="text-xs text-[#9A4A1E] font-medium">Remote GIS & IT Jobs</p>
             </div>
           </div>
 
           <button
             onClick={handleSync}
             disabled={syncing}
-            className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-[#0F2942] hover:bg-[#193B5C] disabled:opacity-60 text-xs font-semibold text-white transition"
+            className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-[#14532D] hover:bg-[#0D381E] disabled:opacity-60 text-xs font-semibold text-white transition"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`} />
             {syncing ? 'Syncing Jobs...' : 'Sync Live Jobs'}
@@ -301,8 +301,8 @@ export default function App() {
                   onClick={() => setTab(id)}
                   className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition ${
                     active
-                      ? 'bg-slate-900 text-white'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                      ? 'bg-[#14532D] text-white'
+                      : 'text-slate-600 hover:bg-[#F3F0E8] hover:text-[#142219]'
                   }`}
                 >
                   <span className="flex items-center gap-2.5">
@@ -312,7 +312,7 @@ export default function App() {
                   {typeof count === 'number' && count > 0 && (
                     <span
                       className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
-                        active ? 'bg-white text-slate-900' : 'bg-slate-100 text-slate-700'
+                        active ? 'bg-white text-[#14532D]' : 'bg-[#EFEBE1] text-slate-700'
                       }`}
                     >
                       {count}
@@ -324,8 +324,8 @@ export default function App() {
           </nav>
         </div>
 
-        <div className="rounded-lg bg-slate-50 border border-slate-200 p-3.5 space-y-1">
-          <div className="text-xs font-semibold text-slate-900">Manuel Ndebele</div>
+        <div className="rounded-lg bg-[#F3F0E8] border border-[#E2DDD1] p-3.5 space-y-1">
+          <div className="text-xs font-semibold text-[#142219]">Manuel Ndebele</div>
           <p className="text-[11px] text-slate-600 leading-snug">
             GIS Architect · M&E · PostGIS · Python · React
           </p>
@@ -334,19 +334,19 @@ export default function App() {
       </aside>
 
       {/* MOBILE TOP BAR */}
-      <header className="md:hidden sticky top-0 z-30 bg-white border-b border-slate-200 px-4 py-3">
+      <header className="md:hidden sticky top-0 z-30 bg-white border-b border-[#E2DDD1] px-4 py-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <BrandLogo size={32} />
             <div>
-              <h1 className="text-sm font-bold text-slate-900 leading-tight">Manuza Works</h1>
+              <h1 className="text-sm font-bold text-[#142219] leading-tight">Manuza Works</h1>
               <p className="text-[11px] text-slate-500">Remote GIS & IT Jobs</p>
             </div>
           </div>
           <button
             onClick={handleSync}
             disabled={syncing}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0F2942] hover:bg-[#193B5C] text-xs font-semibold text-white disabled:opacity-60"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#14532D] hover:bg-[#0D381E] text-xs font-semibold text-white disabled:opacity-60"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`} />
             {syncing ? 'Syncing' : 'Sync'}
@@ -356,7 +356,7 @@ export default function App() {
 
       {/* TOAST */}
       {toast && (
-        <div className="fixed top-4 right-4 z-50 max-w-sm bg-slate-900 text-white px-4 py-3 rounded-lg shadow-lg text-xs font-medium flex items-center gap-2.5">
+        <div className="fixed top-4 right-4 z-50 max-w-sm bg-[#142219] text-white px-4 py-3 rounded-lg shadow-lg text-xs font-medium flex items-center gap-2.5">
           <Bell className="w-4 h-4 text-white shrink-0" />
           <span>{toast}</span>
         </div>
@@ -368,7 +368,7 @@ export default function App() {
           <>
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
               <div>
-                <h2 className="text-xl font-bold text-slate-900">
+                <h2 className="text-xl font-bold text-[#142219]">
                   {tab === 'feed'
                     ? 'Remote Job Matches'
                     : tab === 'saved'
@@ -381,7 +381,7 @@ export default function App() {
               </div>
               {stats && (
                 <div className="text-xs text-slate-500">
-                  Alert threshold: <span className="font-semibold text-slate-900">≥ {stats.notify_threshold}%</span>
+                  Alert threshold: <span className="font-semibold text-[#142219]">≥ {stats.notify_threshold}%</span>
                 </div>
               )}
             </div>
@@ -394,9 +394,9 @@ export default function App() {
                   { label: 'Saved / Applied', val: `${stats.saved_count} / ${stats.applied_count}`, sub: 'Your pipeline' },
                   { label: 'Total Indexed', val: stats.total_jobs, sub: 'Active listings' },
                 ].map((k) => (
-                  <div key={k.label} className="rounded-lg bg-white border border-slate-200 p-4">
+                  <div key={k.label} className="rounded-lg bg-white border border-[#E2DDD1] p-4">
                     <div className="text-xs font-medium text-slate-500">{k.label}</div>
-                    <div className="text-2xl font-bold text-slate-900 mt-1">{k.val}</div>
+                    <div className="text-2xl font-bold text-[#142219] mt-1">{k.val}</div>
                     <div className="text-[11px] text-slate-500 mt-0.5">{k.sub}</div>
                   </div>
                 ))}
@@ -407,7 +407,7 @@ export default function App() {
 
         {/* FILTER BAR */}
         {tab === 'feed' && (
-          <div className="space-y-3 bg-white border border-slate-200 rounded-lg p-4">
+          <div className="space-y-3 bg-white border border-[#E2DDD1] rounded-lg p-4">
             <div className="flex flex-col sm:flex-row gap-2.5">
               <div className="relative flex-1">
                 <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -416,12 +416,12 @@ export default function App() {
                   value={searchQ}
                   onChange={(e) => setSearchQ(e.target.value)}
                   placeholder="Search GIS, PostGIS, QGIS, M&E, Python, FastAPI, React..."
-                  className="w-full bg-white border border-slate-300 rounded-lg pl-9 pr-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#0F2942] focus:ring-1 focus:ring-[#0F2942]"
+                  className="w-full bg-white border border-[#D3CCBC] rounded-lg pl-9 pr-3 py-2 text-sm text-[#142219] placeholder-slate-400 focus:outline-none focus:border-[#14532D] focus:ring-1 focus:ring-[#14532D]"
                 />
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                <div className="flex items-center gap-1.5 bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs">
+                <div className="flex items-center gap-1.5 bg-white border border-[#D3CCBC] rounded-lg px-3 py-2 text-xs">
                   <SlidersHorizontal className="w-3.5 h-3.5 text-slate-500" />
                   <select
                     value={minScore}
@@ -439,8 +439,8 @@ export default function App() {
                   onClick={() => setOnlyRemote(!onlyRemote)}
                   className={`px-3 py-2 rounded-lg text-xs font-semibold border transition ${
                     onlyRemote
-                      ? 'bg-[#0F2942] border-[#0F2942] text-white'
-                      : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
+                      ? 'bg-[#14532D] border-[#14532D] text-white'
+                      : 'bg-white border-[#D3CCBC] text-slate-700 hover:bg-[#F3F0E8]'
                   }`}
                 >
                   Remote Only
@@ -450,8 +450,8 @@ export default function App() {
                   onClick={() => setOnlyTranslated(!onlyTranslated)}
                   className={`px-3 py-2 rounded-lg text-xs font-semibold border transition flex items-center gap-1 ${
                     onlyTranslated
-                      ? 'bg-[#0F2942] border-[#0F2942] text-white'
-                      : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
+                      ? 'bg-[#14532D] border-[#14532D] text-white'
+                      : 'bg-white border-[#D3CCBC] text-slate-700 hover:bg-[#F3F0E8]'
                   }`}
                 >
                   <Languages className="w-3.5 h-3.5" /> RU → EN
@@ -468,8 +468,8 @@ export default function App() {
                     onClick={() => setSourceFilter(sp.key)}
                     className={`shrink-0 px-3 py-1.5 rounded-md text-xs font-medium border transition flex items-center gap-1.5 ${
                       active
-                        ? 'bg-slate-900 text-white border-slate-900'
-                        : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                        ? 'bg-[#14532D] text-white border-[#14532D]'
+                        : 'bg-white border-[#E2DDD1] text-slate-700 hover:bg-[#F3F0E8]'
                     }`}
                   >
                     <span>{sp.label}</span>
@@ -489,13 +489,13 @@ export default function App() {
             {loading ? (
               <div className="space-y-3">
                 {[1, 2, 3].map((n) => (
-                  <div key={n} className="h-28 rounded-lg bg-white border border-slate-200 animate-pulse" />
+                  <div key={n} className="h-28 rounded-lg bg-white border border-[#E2DDD1] animate-pulse" />
                 ))}
               </div>
             ) : jobs.length === 0 ? (
-              <div className="rounded-lg bg-white border border-slate-200 p-10 text-center space-y-2">
+              <div className="rounded-lg bg-white border border-[#E2DDD1] p-10 text-center space-y-2">
                 <Globe className="w-8 h-8 text-slate-400 mx-auto" />
-                <h3 className="text-sm font-semibold text-slate-900">No jobs found for these filters</h3>
+                <h3 className="text-sm font-semibold text-[#142219]">No jobs found for these filters</h3>
                 <p className="text-xs text-slate-500">
                   Adjust the score filter above or click <strong>Sync Live Jobs</strong> to fetch new listings.
                 </p>
@@ -509,7 +509,7 @@ export default function App() {
                       setSelectedJob(job);
                       setShowOriginalInDrawer(false);
                     }}
-                    className="cursor-pointer rounded-lg bg-white border border-slate-200 hover:border-slate-400 p-4 transition"
+                    className="cursor-pointer rounded-lg bg-white border border-[#E2DDD1] hover:border-[#14532D] p-4 transition"
                   >
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex-1 min-w-0 space-y-1.5">
@@ -521,19 +521,19 @@ export default function App() {
                           >
                             {Math.round(job.match_score)}% Match
                           </span>
-                          <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">
+                          <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-[#EFEBE1] text-slate-700 border border-[#E2DDD1]">
                             {SOURCE_LABELS[job.source] || job.source}
                           </span>
                           <span className="text-xs text-slate-500">{job.category}</span>
                           {job.was_translated && (
-                            <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-blue-50 text-blue-800 border border-blue-200 flex items-center gap-1">
+                            <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-[#F7EDE6] text-[#9A4A1E] border border-[#E6CBB8] flex items-center gap-1">
                               <Languages className="w-3 h-3" /> Translated RU→EN
                             </span>
                           )}
                           <span className="text-xs text-slate-400 ml-auto">{timeAgo(job.published_at)}</span>
                         </div>
 
-                        <h3 className="text-base font-semibold text-slate-900 leading-snug">
+                        <h3 className="text-base font-semibold text-[#142219] leading-snug">
                           {job.title}
                         </h3>
 
@@ -542,7 +542,7 @@ export default function App() {
                           <span className="flex items-center gap-1">
                             <MapPin className="w-3.5 h-3.5 text-slate-400" /> {job.location}
                           </span>
-                          {job.salary && <span className="font-semibold text-emerald-700">{job.salary}</span>}
+                          {job.salary && <span className="font-semibold text-[#14532D]">{job.salary}</span>}
                         </div>
 
                         {job.matched_skills.length > 0 && (
@@ -550,7 +550,7 @@ export default function App() {
                             {job.matched_skills.slice(0, 6).map((sk) => (
                               <span
                                 key={sk}
-                                className="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-700"
+                                className="text-[11px] font-medium px-2 py-0.5 rounded bg-[#EFEBE1] text-slate-700"
                               >
                                 {sk}
                               </span>
@@ -563,7 +563,7 @@ export default function App() {
                     </div>
 
                     <div
-                      className="mt-3.5 pt-3 border-t border-slate-100 flex items-center justify-between gap-2"
+                      className="mt-3.5 pt-3 border-t border-[#F3F0E8] flex items-center justify-between gap-2"
                       onClick={(e) => e.stopPropagation()}
                     >
                       <div className="flex items-center gap-2">
@@ -571,8 +571,8 @@ export default function App() {
                           onClick={() => handleStatus(job.id, job.status === 'saved' ? 'new' : 'saved')}
                           className={`px-3 py-1.5 rounded-md border text-xs font-medium flex items-center gap-1.5 transition ${
                             job.status === 'saved'
-                              ? 'bg-slate-900 border-slate-900 text-white'
-                              : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
+                              ? 'bg-[#14532D] border-[#14532D] text-white'
+                              : 'bg-white border-[#D3CCBC] text-slate-700 hover:bg-[#F3F0E8]'
                           }`}
                         >
                           <Bookmark className="w-3.5 h-3.5" />
@@ -583,8 +583,8 @@ export default function App() {
                           onClick={() => handleStatus(job.id, 'applied')}
                           className={`px-3 py-1.5 rounded-md border text-xs font-medium flex items-center gap-1.5 transition ${
                             job.status === 'applied'
-                              ? 'bg-emerald-700 border-emerald-700 text-white'
-                              : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
+                              ? 'bg-[#9A4A1E] border-[#9A4A1E] text-white'
+                              : 'bg-white border-[#D3CCBC] text-slate-700 hover:bg-[#F3F0E8]'
                           }`}
                         >
                           <CheckCircle2 className="w-3.5 h-3.5" />
@@ -594,7 +594,7 @@ export default function App() {
                         <button
                           onClick={() => handleStatus(job.id, 'dismissed')}
                           title="Dismiss"
-                          className="p-1.5 rounded-md bg-white border border-slate-300 text-slate-500 hover:text-red-600 hover:border-red-300 transition"
+                          className="p-1.5 rounded-md bg-white border border-[#D3CCBC] text-slate-500 hover:text-red-600 hover:border-red-300 transition"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -605,7 +605,7 @@ export default function App() {
                           href={job.url}
                           target="_blank"
                           rel="noreferrer"
-                          className="px-4 py-1.5 rounded-md bg-[#0F2942] hover:bg-[#193B5C] text-white text-xs font-semibold flex items-center gap-1.5 transition"
+                          className="px-4 py-1.5 rounded-md bg-[#14532D] hover:bg-[#0D381E] text-white text-xs font-semibold flex items-center gap-1.5 transition"
                         >
                           Apply <ExternalLink className="w-3.5 h-3.5" />
                         </a>
@@ -622,17 +622,17 @@ export default function App() {
         {tab === 'capture' && (
           <div className="space-y-4">
             <div>
-              <h2 className="text-xl font-bold text-slate-900">Russian → English Job Translator</h2>
+              <h2 className="text-xl font-bold text-[#142219]">Russian → English Job Translator</h2>
               <p className="text-xs text-slate-600 mt-0.5">
                 Paste any Russian Telegram post or WhatsApp job message to translate to English, score against your profile, and save to your feed.
               </p>
             </div>
 
-            <form onSubmit={handleCaptureSubmit} className="rounded-lg bg-white border border-slate-200 p-5 space-y-4">
+            <form onSubmit={handleCaptureSubmit} className="rounded-lg bg-white border border-[#E2DDD1] p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="text-xs text-slate-600">
                   {hasCyrillicPreview ? (
-                    <span className="font-semibold text-blue-700">Russian (Cyrillic) detected — will auto-translate to English</span>
+                    <span className="font-semibold text-[#9A4A1E]">Russian (Cyrillic) detected — will auto-translate to English</span>
                   ) : (
                     'Supports Russian, English, and mixed technical postings.'
                   )}
@@ -645,7 +645,7 @@ export default function App() {
                     setCaptureGroup('Telegram Remote Jobs Folder');
                     setCaptureText(SAMPLE_RUSSIAN_JOB);
                   }}
-                  className="text-xs font-medium px-3 py-1.5 rounded-md bg-white hover:bg-slate-50 border border-slate-300 text-slate-800"
+                  className="text-xs font-medium px-3 py-1.5 rounded-md bg-white hover:bg-[#F3F0E8] border border-[#D3CCBC] text-slate-800"
                 >
                   Load Sample Russian Post
                 </button>
@@ -657,7 +657,7 @@ export default function App() {
                   <select
                     value={captureChannel}
                     onChange={(e) => setCaptureChannel(e.target.value as 'whatsapp' | 'telegram' | 'manual')}
-                    className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900"
+                    className="w-full bg-white border border-[#D3CCBC] rounded-lg px-3 py-2 text-sm text-[#142219]"
                   >
                     <option value="telegram">Telegram Folder (t.me/addlist/UN5EE-qR30cyMDFk)</option>
                     <option value="whatsapp">WhatsApp Jobs Group</option>
@@ -670,7 +670,7 @@ export default function App() {
                     type="text"
                     value={captureGroup}
                     onChange={(e) => setCaptureGroup(e.target.value)}
-                    className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900"
+                    className="w-full bg-white border border-[#D3CCBC] rounded-lg px-3 py-2 text-sm text-[#142219]"
                   />
                 </div>
               </div>
@@ -680,13 +680,13 @@ export default function App() {
                 value={captureText}
                 onChange={(e) => setCaptureText(e.target.value)}
                 placeholder="Paste Russian or English job post here (include any apply link)..."
-                className="w-full bg-white border border-slate-300 rounded-lg p-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#0F2942] focus:ring-1 focus:ring-[#0F2942]"
+                className="w-full bg-white border border-[#D3CCBC] rounded-lg p-3 text-sm text-[#142219] placeholder-slate-400 focus:outline-none focus:border-[#14532D] focus:ring-1 focus:ring-[#14532D]"
               />
 
               <button
                 type="submit"
                 disabled={capturing}
-                className="w-full py-2.5 rounded-lg bg-[#0F2942] hover:bg-[#193B5C] disabled:opacity-60 text-white text-sm font-semibold transition"
+                className="w-full py-2.5 rounded-lg bg-[#14532D] hover:bg-[#0D381E] disabled:opacity-60 text-white text-sm font-semibold transition"
               >
                 {capturing ? 'Translating & Scoring...' : 'Translate to English, Score & Save'}
               </button>
@@ -698,7 +698,7 @@ export default function App() {
         {tab === 'settings' && (
           <div className="space-y-5">
             <div>
-              <h2 className="text-xl font-bold text-slate-900">Sources & Notification Preferences</h2>
+              <h2 className="text-xl font-bold text-[#142219]">Sources & Notification Preferences</h2>
               <p className="text-xs text-slate-600 mt-0.5">
                 Connected directly to Firebase Cloud Firestore (manuza-works-2026) — works anywhere on mobile data or Wi-Fi.
               </p>
@@ -714,9 +714,9 @@ export default function App() {
                 { name: 'Telegram Folder (UN5EE-qR30cyMDFk)', status: 'Worker Ready', desc: 'Auto Russian → English + scoring' },
                 { name: 'WhatsApp Jobs Group', status: 'Safe Capture', desc: 'Android Notification Listener + 1-Tap Share' },
               ].map((src) => (
-                <div key={src.name} className="rounded-lg bg-white border border-slate-200 p-4 flex items-start justify-between gap-3">
+                <div key={src.name} className="rounded-lg bg-white border border-[#E2DDD1] p-4 flex items-start justify-between gap-3">
                   <div>
-                    <div className="text-sm font-semibold text-slate-900">{src.name}</div>
+                    <div className="text-sm font-semibold text-[#142219]">{src.name}</div>
                     <div className="text-xs text-slate-500 mt-0.5">{src.desc}</div>
                   </div>
                   <span className="shrink-0 text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200">
@@ -726,13 +726,13 @@ export default function App() {
               ))}
             </div>
 
-            <div className="rounded-lg bg-white border border-slate-200 p-5 space-y-4">
-              <h3 className="text-sm font-bold text-slate-900">Notification & Translation Rules</h3>
+            <div className="rounded-lg bg-white border border-[#E2DDD1] p-5 space-y-4">
+              <h3 className="text-sm font-bold text-[#142219]">Notification & Translation Rules</h3>
 
               <div className="space-y-1.5">
                 <div className="flex justify-between text-xs">
                   <span className="text-slate-700 font-medium">Minimum Match Score for Push Notifications</span>
-                  <span className="font-bold text-slate-900">{settings.notify_threshold}%</span>
+                  <span className="font-bold text-[#142219]">{settings.notify_threshold}%</span>
                 </div>
                 <input
                   type="range"
@@ -741,33 +741,33 @@ export default function App() {
                   step={5}
                   value={settings.notify_threshold}
                   onChange={(e) => setSettings({ ...settings, notify_threshold: Number(e.target.value) })}
-                  className="w-full accent-[#0F2942]"
+                  className="w-full accent-[#14532D]"
                 />
               </div>
 
-              <label className="flex items-center justify-between text-sm text-slate-700 pt-2 border-t border-slate-100">
+              <label className="flex items-center justify-between text-sm text-slate-700 pt-2 border-t border-[#F3F0E8]">
                 <span>Auto-translate Russian Telegram & WhatsApp jobs to English</span>
                 <input
                   type="checkbox"
                   checked={settings.auto_translate_russian}
                   onChange={(e) => setSettings({ ...settings, auto_translate_russian: e.target.checked })}
-                  className="w-4 h-4 accent-[#0F2942]"
+                  className="w-4 h-4 accent-[#14532D]"
                 />
               </label>
 
-              <label className="flex items-center justify-between text-sm text-slate-700 pt-2 border-t border-slate-100">
+              <label className="flex items-center justify-between text-sm text-slate-700 pt-2 border-t border-[#F3F0E8]">
                 <span>Only notify for Remote-friendly roles</span>
                 <input
                   type="checkbox"
                   checked={settings.only_remote}
                   onChange={(e) => setSettings({ ...settings, only_remote: e.target.checked })}
-                  className="w-4 h-4 accent-[#0F2942]"
+                  className="w-4 h-4 accent-[#14532D]"
                 />
               </label>
             </div>
 
-            <div className="rounded-lg bg-white border border-slate-200 p-5 space-y-4">
-              <h3 className="text-sm font-bold text-slate-900">Channel Links & Priority Keywords</h3>
+            <div className="rounded-lg bg-white border border-[#E2DDD1] p-5 space-y-4">
+              <h3 className="text-sm font-bold text-[#142219]">Channel Links & Priority Keywords</h3>
 
               <div className="grid sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
@@ -776,7 +776,7 @@ export default function App() {
                     type="text"
                     value={settings.telegram_folder_link}
                     onChange={(e) => setSettings({ ...settings, telegram_folder_link: e.target.value })}
-                    className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900"
+                    className="w-full bg-white border border-[#D3CCBC] rounded-lg px-3 py-2 text-xs text-[#142219]"
                   />
                 </div>
                 <div className="space-y-1">
@@ -785,7 +785,7 @@ export default function App() {
                     type="text"
                     value={settings.whatsapp_group_link}
                     onChange={(e) => setSettings({ ...settings, whatsapp_group_link: e.target.value })}
-                    className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900"
+                    className="w-full bg-white border border-[#D3CCBC] rounded-lg px-3 py-2 text-xs text-[#142219]"
                   />
                 </div>
               </div>
@@ -796,13 +796,13 @@ export default function App() {
                   {keywordList.map((kw) => (
                     <span
                       key={kw}
-                      className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-md bg-slate-100 border border-slate-200 text-slate-800"
+                      className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-md bg-[#EFEBE1] border border-[#E2DDD1] text-slate-800"
                     >
                       {kw}
                       <button
                         type="button"
                         onClick={() => removeKeyword(kw)}
-                        className="text-slate-400 hover:text-slate-900"
+                        className="text-slate-400 hover:text-[#142219]"
                       >
                         <X className="w-3 h-3" />
                       </button>
@@ -821,12 +821,12 @@ export default function App() {
                       }
                     }}
                     placeholder="Add skill keyword (e.g., GeoServer, KoboToolbox, SMART)..."
-                    className="flex-1 bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900"
+                    className="flex-1 bg-white border border-[#D3CCBC] rounded-lg px-3 py-2 text-xs text-[#142219]"
                   />
                   <button
                     type="button"
                     onClick={addKeyword}
-                    className="px-3.5 py-2 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-xs font-semibold text-slate-800 flex items-center gap-1"
+                    className="px-3.5 py-2 rounded-lg bg-white hover:bg-[#F3F0E8] border border-[#D3CCBC] text-xs font-semibold text-slate-800 flex items-center gap-1"
                   >
                     <Plus className="w-3.5 h-3.5" /> Add
                   </button>
@@ -835,7 +835,7 @@ export default function App() {
 
               <button
                 type="submit"
-                className="w-full py-2.5 rounded-lg bg-[#0F2942] hover:bg-[#193B5C] text-white text-sm font-semibold"
+                className="w-full py-2.5 rounded-lg bg-[#14532D] hover:bg-[#0D381E] text-white text-sm font-semibold"
               >
                 Save Preferences
               </button>
@@ -849,11 +849,11 @@ export default function App() {
       {/* JOB DETAIL DRAWER — Crisp White Sheet */}
       {selectedJob && (
         <div
-          className="fixed inset-0 z-50 bg-slate-900/40 flex justify-end"
+          className="fixed inset-0 z-50 bg-[#142219]/40 flex justify-end"
           onClick={() => setSelectedJob(null)}
         >
           <div
-            className="w-full max-w-xl bg-white border-l border-slate-200 h-full overflow-y-auto p-6 space-y-5 shadow-2xl"
+            className="w-full max-w-xl bg-white border-l border-[#E2DDD1] h-full overflow-y-auto p-6 space-y-5 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3">
@@ -870,7 +870,7 @@ export default function App() {
                     {SOURCE_LABELS[selectedJob.source] || selectedJob.source} · {selectedJob.category}
                   </span>
                 </div>
-                <h2 className="text-lg font-bold text-slate-900 leading-snug">
+                <h2 className="text-lg font-bold text-[#142219] leading-snug">
                   {showOriginalInDrawer && selectedJob.title_original
                     ? selectedJob.title_original
                     : selectedJob.title}
@@ -878,32 +878,32 @@ export default function App() {
               </div>
               <button
                 onClick={() => setSelectedJob(null)}
-                className="p-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-600"
+                className="p-2 rounded-lg bg-white hover:bg-[#F3F0E8] border border-[#E2DDD1] text-slate-600"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="flex flex-wrap gap-2 text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded-lg p-3.5">
+            <div className="flex flex-wrap gap-2 text-xs text-slate-700 bg-[#F3F0E8] border border-[#E2DDD1] rounded-lg p-3.5">
               <span><strong>Company:</strong> {selectedJob.company}</span>
               <span>·</span>
               <span><strong>Location:</strong> {selectedJob.location}</span>
               {selectedJob.salary && (
                 <>
                   <span>·</span>
-                  <span className="font-semibold text-emerald-700">{selectedJob.salary}</span>
+                  <span className="font-semibold text-[#14532D]">{selectedJob.salary}</span>
                 </>
               )}
             </div>
 
             {selectedJob.was_translated && (
-              <div className="flex items-center justify-between bg-blue-50 border border-blue-200 rounded-lg px-3.5 py-2.5">
-                <span className="text-xs font-semibold text-blue-900 flex items-center gap-1.5">
+              <div className="flex items-center justify-between bg-[#F7EDE6] border border-[#E6CBB8] rounded-lg px-3.5 py-2.5">
+                <span className="text-xs font-semibold text-[#9A4A1E] flex items-center gap-1.5">
                   <Languages className="w-4 h-4" /> Translated from Russian to English
                 </span>
                 <button
                   onClick={() => setShowOriginalInDrawer(!showOriginalInDrawer)}
-                  className="text-xs font-semibold px-2.5 py-1 rounded-md bg-white border border-blue-300 text-blue-900 hover:bg-blue-100"
+                  className="text-xs font-semibold px-2.5 py-1 rounded-md bg-white border border-[#E6CBB8] text-[#9A4A1E] hover:bg-[#F1E2D7]"
                 >
                   {showOriginalInDrawer ? 'Show English' : 'View Russian'}
                 </button>
@@ -917,7 +917,7 @@ export default function App() {
                   {selectedJob.matched_skills.map((sk) => (
                     <span
                       key={sk}
-                      className="text-xs font-medium px-2.5 py-1 rounded-md bg-slate-100 border border-slate-200 text-slate-800"
+                      className="text-xs font-medium px-2.5 py-1 rounded-md bg-[#EFEBE1] border border-[#E2DDD1] text-slate-800"
                     >
                       {sk}
                     </span>
@@ -928,23 +928,23 @@ export default function App() {
 
             <div className="space-y-1.5">
               <div className="text-xs font-semibold text-slate-700">Role Description</div>
-              <div className="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap bg-slate-50 border border-slate-200 rounded-lg p-4">
+              <div className="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap bg-[#F3F0E8] border border-[#E2DDD1] rounded-lg p-4">
                 {showOriginalInDrawer && selectedJob.description_original
                   ? selectedJob.description_original
                   : selectedJob.description}
               </div>
             </div>
 
-            <div className="sticky bottom-0 bg-white pt-3 pb-2 border-t border-slate-200 flex items-center gap-2">
+            <div className="sticky bottom-0 bg-white pt-3 pb-2 border-t border-[#E2DDD1] flex items-center gap-2">
               <button
                 onClick={() => handleStatus(selectedJob.id, selectedJob.status === 'saved' ? 'new' : 'saved')}
-                className="flex-1 py-2.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-xs font-semibold text-slate-800"
+                className="flex-1 py-2.5 rounded-lg bg-white hover:bg-[#F3F0E8] border border-[#D3CCBC] text-xs font-semibold text-slate-800"
               >
                 {selectedJob.status === 'saved' ? 'Saved' : 'Save Role'}
               </button>
               <button
                 onClick={() => handleStatus(selectedJob.id, 'applied')}
-                className="flex-1 py-2.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-xs font-semibold text-white"
+                className="flex-1 py-2.5 rounded-lg bg-[#9A4A1E] hover:bg-[#7C3B18] text-xs font-semibold text-white"
               >
                 {selectedJob.status === 'applied' ? 'Applied ✓' : 'Mark Applied'}
               </button>
@@ -953,7 +953,7 @@ export default function App() {
                   href={selectedJob.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex-1 py-2.5 rounded-lg bg-[#0F2942] hover:bg-[#193B5C] text-white text-xs font-semibold text-center flex items-center justify-center gap-1.5"
+                  className="flex-1 py-2.5 rounded-lg bg-[#14532D] hover:bg-[#0D381E] text-white text-xs font-semibold text-center flex items-center justify-center gap-1.5"
                 >
                   Apply <ExternalLink className="w-3.5 h-3.5" />
                 </a>
@@ -964,7 +964,7 @@ export default function App() {
       )}
 
       {/* MOBILE BOTTOM NAV — Crisp Solid White Bar */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200">
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-[#E2DDD1]">
         <div className="grid grid-cols-5 py-2">
           {navItems.map(({ id, label, icon: Icon }) => {
             const active = tab === id;
@@ -973,7 +973,7 @@ export default function App() {
                 key={id}
                 onClick={() => setTab(id)}
                 className={`flex flex-col items-center gap-0.5 py-1 text-[11px] font-medium transition ${
-                  active ? 'text-[#0F2942] font-semibold' : 'text-slate-500'
+                  active ? 'text-[#14532D] font-semibold' : 'text-slate-500'
                 }`}
               >
                 <Icon className="w-4 h-4" />
