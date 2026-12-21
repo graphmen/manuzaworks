@@ -1,22 +1,36 @@
-"""Sync all reputable remote GIS/M&E/IT job APIs directly into Firebase Cloud Firestore (manuza-works-2026).
+"""Sync reputable remote job APIs AND Manuel's Telegram Folder directly into Firebase Firestore (manuza-works-2026).
 
-Runs both locally AND on GitHub Actions (100% free Spark plan cron every 30 minutes!).
-Uses Firestore REST API so it works with zero service-account setup for initial seeding,
-and optionally uses Firebase Admin SDK (FIREBASE_CREDENTIALS_PATH) to send FCM push notifications.
+Runs both locally AND on GitHub Actions every 30 minutes (100% free Spark plan).
+When TELEGRAM_API_ID, TELEGRAM_API_HASH, and TELEGRAM_STRING_SESSION are set (via GitHub Secrets or .env),
+it also resolves every channel in https://t.me/addlist/UN5EE-qR30cyMDFk, translates Russian -> English,
+scores each post against Manuel's GIS/M&E/IT profile, and saves matches straight to Firestore.
 """
 
 import asyncio
+import hashlib
 import os
 import re
 from datetime import datetime, timezone
+from typing import Any, Dict, List
+from dotenv import load_dotenv
 import httpx
 
 from profile_matcher import score_job
 from sources import fetch_all_reputable_sources
 from translator import detect_language, translate_to_english
 
+load_dotenv()
+
 PROJECT_ID = os.getenv("FIREBASE_PROJECT_ID", "manuza-works-2026")
 FIRESTORE_BASE = f"https://firestore.googleapis.com/v1/projects/{PROJECT_ID}/databases/(default)/documents"
+
+TELEGRAM_API_ID = os.getenv("TELEGRAM_API_ID", "").strip()
+TELEGRAM_API_HASH = os.getenv("TELEGRAM_API_HASH", "").strip()
+TELEGRAM_STRING_SESSION = os.getenv("TELEGRAM_STRING_SESSION", "").strip()
+TELEGRAM_FOLDER_LINK = os.getenv("TELEGRAM_FOLDER_LINK", "https://t.me/addlist/UN5EE-qR30cyMDFk").strip()
+TELEGRAM_CHANNELS = [c.strip() for c in os.getenv("TELEGRAM_CHANNELS", "").split(",") if c.strip()]
+
+_URL_RE = re.compile(r"https?://[^\s]+")
 
 
 def _doc_id(ext_id: str) -> str:
@@ -37,12 +51,86 @@ def _to_fs_value(val):
     return {"stringValue": str(val)}
 
 
+async def fetch_telegram_folder_jobs() -> List[Dict[str, Any]]:
+    """Non-interactive Telethon StringSession fetch for GitHub Actions & local sync."""
+    if not (TELEGRAM_API_ID and TELEGRAM_API_HASH and TELEGRAM_STRING_SESSION):
+        print("Telegram sync skipped (set TELEGRAM_API_ID, TELEGRAM_API_HASH, TELEGRAM_STRING_SESSION to enable).")
+        return []
+
+    from telethon import TelegramClient
+    from telethon.sessions import StringSession
+    from telethon.tl.functions.chatlists import CheckChatlistInviteRequest
+
+    items: List[Dict[str, Any]] = []
+    client = TelegramClient(StringSession(TELEGRAM_STRING_SESSION), int(TELEGRAM_API_ID), TELEGRAM_API_HASH)
+    await client.connect()
+    try:
+        if not await client.is_user_authorized():
+            print("Telegram StringSession is not authorized. Re-run generate_telegram_session.py.")
+            return []
+
+        watched = list(TELEGRAM_CHANNELS)
+        slug_match = re.search(r"addlist/([A-Za-z0-9_\-]+)", TELEGRAM_FOLDER_LINK)
+        if slug_match:
+            try:
+                invite = await client(CheckChatlistInviteRequest(slug=slug_match.group(1)))
+                for ch in getattr(invite, "chats", []) or []:
+                    ident = getattr(ch, "username", None) or getattr(ch, "id", None)
+                    if ident and ident not in watched:
+                        watched.append(ident)
+                print(f"Resolved {len(watched)} Telegram channels from folder {TELEGRAM_FOLDER_LINK}")
+            except Exception as exc:
+                print(f"Folder resolve note: {exc}")
+
+        for ch in watched:
+            try:
+                entity = await client.get_entity(ch)
+                ch_name = getattr(entity, "username", None) or getattr(entity, "title", str(ch))
+                async for msg in client.iter_messages(entity, limit=15):
+                    raw = (msg.text or "").strip()
+                    if len(raw) < 40:
+                        continue
+                    lines = [ln.strip() for ln in raw.splitlines() if ln.strip()]
+                    first_line = lines[0][:140] if lines else f"Telegram Job ({ch_name})"
+                    m_url = _URL_RE.search(raw)
+                    post_link = (
+                        f"https://t.me/{entity.username}/{msg.id}"
+                        if getattr(entity, "username", None)
+                        else (m_url.group(0) if m_url else TELEGRAM_FOLDER_LINK)
+                    )
+                    ext_id = f"telegram:{ch_name}:{msg.id}"
+                    items.append(
+                        {
+                            "external_id": ext_id,
+                            "source": "telegram",
+                            "source_channel": f"@{ch_name}",
+                            "title": first_line,
+                            "company": f"Telegram · {ch_name}",
+                            "location": "Remote",
+                            "url": post_link,
+                            "description": raw[:2400],
+                            "salary": None,
+                            "published_at": msg.date or datetime.now(timezone.utc),
+                        }
+                    )
+            except Exception as exc:
+                print(f"Skipping Telegram channel {ch}: {exc}")
+    finally:
+        await client.disconnect()
+
+    print(f"Fetched {len(items)} recent job messages from Telegram folder.")
+    return items
+
+
 async def sync_all_to_firestore():
-    raw_jobs = await fetch_all_reputable_sources()
-    print(f"Fetched {len(raw_jobs)} live remote listings across ReliefWeb, Remotive, RemoteOK, Jobicy, Arbeitnow, WWR.")
+    web_jobs = await fetch_all_reputable_sources()
+    tg_jobs = await fetch_telegram_folder_jobs()
+    raw_jobs = tg_jobs + web_jobs
+    print(f"Total fetched: {len(raw_jobs)} ({len(tg_jobs)} Telegram + {len(web_jobs)} global remote APIs).")
 
     written = 0
     high_matches = 0
+    translated_total = 0
 
     async with httpx.AsyncClient(timeout=20.0) as client:
         for item in raw_jobs:
@@ -58,6 +146,8 @@ async def sync_all_to_firestore():
                 title_en, ok1 = translate_to_english(title, orig_lang)
                 desc_en, ok2 = translate_to_english(desc, orig_lang)
                 was_tr = ok1 or ok2
+                if was_tr:
+                    translated_total += 1
 
             match = score_job(
                 title=title_en,
@@ -66,7 +156,6 @@ async def sync_all_to_firestore():
                 original_language=orig_lang,
             )
 
-            # Skip very low-relevance noise (< 25%) to keep Firestore super clean and fast
             if match.score < 25:
                 continue
 
@@ -110,7 +199,10 @@ async def sync_all_to_firestore():
             except Exception:
                 continue
 
-    print(f"Synced {written} matched remote jobs directly to Firebase Firestore ({PROJECT_ID}) | {high_matches} strong matches (>=65%).")
+    print(
+        f"Synced {written} matched jobs to Firestore ({PROJECT_ID}) | "
+        f"{high_matches} strong matches (>=65%) | {translated_total} RU->EN translated."
+    )
 
 
 if __name__ == "__main__":

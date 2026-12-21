@@ -1,4 +1,4 @@
-name: Manuza Works — 30-Min Remote Job Sync to Firebase
+name: Manuza Works — 30-Min Remote Job & Telegram Sync to Firebase
 
 on:
   schedule:
@@ -15,7 +15,11 @@ jobs:
           python-version: '3.11'
       - name: Install Python dependencies
         run: pip install -r backend/requirements.txt
-      - name: Sync Remote GIS, M&E & IT Jobs to Firebase Firestore
+      - name: Sync Remote GIS, M&E, IT & Telegram Folder Jobs to Firebase Firestore
         env:
           FIREBASE_PROJECT_ID: manuza-works-2026
+          TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
+          TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+          TELEGRAM_STRING_SESSION: ${{ secrets.TELEGRAM_STRING_SESSION }}
+          TELEGRAM_FOLDER_LINK: https://t.me/addlist/UN5EE-qR30cyMDFk
         run: python backend/sync_to_firestore.py
