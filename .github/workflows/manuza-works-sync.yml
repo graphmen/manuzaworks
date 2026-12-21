@@ -1,0 +1,21 @@
+name: Manuza Works — 30-Min Remote Job Sync to Firebase
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Python dependencies
+        run: pip install -r backend/requirements.txt
+      - name: Sync Remote GIS, M&E & IT Jobs to Firebase Firestore
+        env:
+          FIREBASE_PROJECT_ID: manuza-works-2026
+        run: python backend/sync_to_firestore.py

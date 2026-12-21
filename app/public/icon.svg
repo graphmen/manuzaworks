@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0D2B3E"/>
+      <stop offset="100%" stop-color="#06141F"/>
+    </linearGradient>
+    <linearGradient id="tealGrad" x1="110" y1="130" x2="402" y2="390" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22D3EE"/>
+      <stop offset="100%" stop-color="#0E7490"/>
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="220" y1="90" x2="292" y2="190" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F6D58E"/>
+      <stop offset="100%" stop-color="#C49A4E"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="196" stroke="#14B8C4" stroke-opacity="0.16" stroke-width="6"/>
+  <circle cx="256" cy="256" r="148" stroke="#14B8C4" stroke-opacity="0.12" stroke-width="4" stroke-dasharray="14 14"/>
+  <!-- Geometric M mark -->
+  <path d="M128 368V176C128 164 142 158 151 166L256 268L361 166C370 158 384 164 384 176V368"
+        stroke="url(#tealGrad)" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Golden geospatial beacon spark -->
+  <circle cx="256" cy="142" r="24" fill="url(#goldGrad)"/>
+  <circle cx="256" cy="142" r="42" stroke="#D4A64A" stroke-opacity="0.35" stroke-width="5"/>
+</svg>

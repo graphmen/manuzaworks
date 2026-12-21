@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Manuza Works</string>
+    <string name="title_activity_main">Manuza Works</string>
+    <string name="package_name">zw.co.flotech.manuzaworks</string>
+    <string name="custom_url_scheme">zw.co.flotech.manuzaworks</string>
+</resources>

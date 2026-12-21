@@ -1,0 +1,23 @@
+# Python
+backend/.venv/
+backend/.env
+backend/*.db
+backend/*.session*
+**/__pycache__/
+*.pyc
+
+# Node & Vite
+app/node_modules/
+app/dist/
+.firebase/
+
+# Android / Gradle build artifacts
+app/android/.gradle/
+app/android/build/
+app/android/app/build/
+app/android/local.properties
+*.apk
+
+# OS
+.DS_Store
+Thumbs.db
