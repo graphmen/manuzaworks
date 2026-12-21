@@ -22,11 +22,15 @@ export interface JobItem {
   external_id: string;
   source: string;
   source_channel: string;
+  post_id?: string | null;
   title: string;
   title_original: string | null;
   company: string;
   location: string;
   url: string | null;
+  web_preview_url?: string | null;
+  apply_url?: string | null;
+  contacts?: string[];
   description: string;
   description_original: string | null;
   original_language: string;

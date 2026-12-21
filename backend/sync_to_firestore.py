@@ -41,7 +41,43 @@ TELEGRAM_FOLDER_LINKS = [
 TELEGRAM_CHANNELS = [c.strip() for c in os.getenv("TELEGRAM_CHANNELS", "").split(",") if c.strip()]
 CHANNELS_FILE = Path(__file__).resolve().parent / "telegram_channels.txt"
 
-_URL_RE = re.compile(r"https?://[^\s]+")
+_URL_RE = re.compile(r"https?://[^\s<>\"'\)\]]+")
+_EMAIL_RE = re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}")
+_TG_HANDLE_RE = re.compile(r"(?<![A-Za-z0-9._%+\-])@([A-Za-z][A-Za-z0-9_]{3,31})")
+
+
+def _extract_apply_links_and_contacts(raw_text: str, hrefs: List[str], channel: str) -> tuple[str | None, List[str]]:
+    """Extract direct external apply URLs (hh.ru, company forms, etc.) and recruiter contacts (@handle / email)."""
+    external_links: List[str] = []
+    contacts: List[str] = []
+
+    all_urls = list(hrefs) + _URL_RE.findall(raw_text)
+    for u in all_urls:
+        u_clean = u.rstrip(".,;)")
+        low = u_clean.lower()
+        if f"t.me/{channel.lower()}" in low or "t.me/addlist" in low:
+            continue
+        if u_clean.startswith("mailto:"):
+            email = u_clean[7:]
+            if email not in contacts:
+                contacts.append(email)
+            continue
+        if u_clean.startswith("http") and u_clean not in external_links:
+            external_links.append(u_clean)
+
+    for em in _EMAIL_RE.findall(raw_text):
+        if em not in contacts:
+            contacts.append(em)
+
+    for h in _TG_HANDLE_RE.findall(raw_text):
+        if h.lower() == channel.lower() or h.lower().startswith("runello"):
+            continue
+        handle = f"@{h}"
+        if handle not in contacts:
+            contacts.append(handle)
+
+    best_apply = external_links[0] if external_links else None
+    return best_apply, contacts[:5]
 
 
 def _doc_id(ext_id: str) -> str:
@@ -169,6 +205,26 @@ async def fetch_public_telegram_web_jobs() -> List[Dict[str, Any]]:
                         continue
                     post_attr = msg_div.get("data-post", "")
                     msg_id = post_attr.split("/")[-1] if "/" in post_attr else hashlib.sha256(raw.encode()).hexdigest()[:12]
+
+                    # Exact Telegram post date/time from <time datetime="...">
+                    time_el = w.select_one("a.tgme_widget_message_date time") or w.select_one("time")
+                    dt_str = time_el.get("datetime", "") if time_el else ""
+                    try:
+                        pub_dt = datetime.fromisoformat(dt_str.replace("Z", "+00:00")) if dt_str else datetime.now(timezone.utc)
+                    except Exception:
+                        pub_dt = datetime.now(timezone.utc)
+
+                    # Exact permalink to the specific message
+                    date_link = w.select_one("a.tgme_widget_message_date")
+                    post_url = (date_link.get("href") or "").split("?")[0] if date_link else f"https://t.me/{ch}/{msg_id}"
+                    if not post_url.startswith("http"):
+                        post_url = f"https://t.me/{ch}/{msg_id}"
+                    web_preview_url = f"https://t.me/s/{ch}/{msg_id}"
+
+                    # Extract embedded <a href="..."> links & recruiter @handles / emails
+                    hrefs = [a.get("href", "") for a in text_el.select("a[href]") if a.get("href")]
+                    direct_apply, contacts = _extract_apply_links_and_contacts(raw, hrefs, ch)
+
                     lines = [ln.strip() for ln in raw.splitlines() if ln.strip()]
                     first_line = lines[0][:140] if lines else f"Telegram Job (@{ch})"
                     items.append(
@@ -176,13 +232,17 @@ async def fetch_public_telegram_web_jobs() -> List[Dict[str, Any]]:
                             "external_id": f"tgweb:{ch}:{msg_id}",
                             "source": "telegram",
                             "source_channel": f"@{ch}",
+                            "post_id": str(msg_id),
                             "title": first_line,
-                            "company": f"Telegram · @{ch}",
+                            "company": f"@{ch}",
                             "location": "Remote",
-                            "url": f"https://t.me/{ch}/{msg_id}",
+                            "url": post_url,
+                            "web_preview_url": web_preview_url,
+                            "apply_url": direct_apply,
+                            "contacts": contacts,
                             "description": raw[:2400],
                             "salary": None,
-                            "published_at": datetime.now(timezone.utc),
+                            "published_at": pub_dt,
                         }
                     )
             except Exception:
@@ -282,11 +342,15 @@ async def sync_all_to_firestore():
                 "external_id": item["external_id"],
                 "source": item["source"],
                 "source_channel": item.get("source_channel", item["source"]),
+                "post_id": item.get("post_id"),
                 "title": title_en[:500],
                 "title_original": title_orig[:500] if title_orig else None,
                 "company": (item.get("company") or item["source"].title())[:250],
                 "location": (item.get("location") or "Remote")[:250],
                 "url": item.get("url") or None,
+                "web_preview_url": item.get("web_preview_url") or None,
+                "apply_url": item.get("apply_url") or None,
+                "contacts": item.get("contacts") or [],
                 "description": desc_en[:2400],
                 "description_original": desc_orig[:2400] if desc_orig else None,
                 "original_language": orig_lang,

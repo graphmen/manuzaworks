@@ -5,6 +5,8 @@ import {
   Briefcase,
   CheckCircle2,
   ChevronRight,
+  Clock,
+  Copy,
   ExternalLink,
   Globe,
   Languages,
@@ -74,13 +76,30 @@ function BrandLogo({ size = 34 }: { size?: number }) {
   );
 }
 
-function timeAgo(iso: string | null) {
+function formatPostDate(iso: string | null) {
   if (!iso) return 'Recent';
-  const diffMs = Date.now() - new Date(iso).getTime();
-  const hrs = Math.max(1, Math.floor(diffMs / 3600000));
-  if (hrs < 24) return `${hrs}h ago`;
-  const days = Math.floor(hrs / 24);
-  return days === 1 ? '1d ago' : `${days}d ago`;
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return 'Recent';
+  return d.toLocaleString('en-GB', {
+    day: '2-digit',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+function getWebPreviewUrl(job: JobItem): string | null {
+  if (job.web_preview_url) return job.web_preview_url;
+  if (job.source === 'telegram' && job.url) {
+    const m = job.url.match(/^https?:\/\/t\.me\/([A-Za-z0-9_]+)\/(\d+)/);
+    if (m) return `https://t.me/s/${m[1]}/${m[2]}`;
+  }
+  return null;
+}
+
+function getBestApplyUrl(job: JobItem): string | null {
+  if (job.apply_url) return job.apply_url;
+  return getWebPreviewUrl(job) || job.url;
 }
 
 export default function App() {
@@ -523,7 +542,9 @@ export default function App() {
                             {Math.round(job.match_score)}% Match
                           </span>
                           <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-[#EFEBE1] text-slate-700 border border-[#E2DDD1]">
-                            {SOURCE_LABELS[job.source] || job.source}
+                            {job.source === 'telegram' && job.source_channel
+                              ? `Telegram · ${job.source_channel}`
+                              : SOURCE_LABELS[job.source] || job.source}
                           </span>
                           <span className="text-xs text-slate-500">{job.category}</span>
                           {job.was_translated && (
@@ -531,7 +552,9 @@ export default function App() {
                               <Languages className="w-3 h-3" /> Translated RU→EN
                             </span>
                           )}
-                          <span className="text-xs text-slate-400 ml-auto">{timeAgo(job.published_at)}</span>
+                          <span className="text-xs text-slate-500 ml-auto flex items-center gap-1">
+                            <Clock className="w-3 h-3" /> {formatPostDate(job.published_at)}
+                          </span>
                         </div>
 
                         <h3 className="text-base font-semibold text-[#142219] leading-snug">
@@ -601,14 +624,15 @@ export default function App() {
                         </button>
                       </div>
 
-                      {job.url && (
+                      {getBestApplyUrl(job) && (
                         <a
-                          href={job.url}
+                          href={getBestApplyUrl(job)!}
                           target="_blank"
                           rel="noreferrer"
                           className="px-4 py-1.5 rounded-md bg-[#14532D] hover:bg-[#0D381E] text-white text-xs font-semibold flex items-center gap-1.5 transition"
                         >
-                          Apply <ExternalLink className="w-3.5 h-3.5" />
+                          {job.apply_url ? 'Apply Direct' : job.source === 'telegram' ? 'Open Exact Post' : 'Apply'}{' '}
+                          <ExternalLink className="w-3.5 h-3.5" />
                         </a>
                       )}
                     </div>
@@ -885,15 +909,88 @@ export default function App() {
               </button>
             </div>
 
-            <div className="flex flex-wrap gap-2 text-xs text-slate-700 bg-[#F3F0E8] border border-[#E2DDD1] rounded-lg p-3.5">
-              <span><strong>Company:</strong> {selectedJob.company}</span>
-              <span>·</span>
-              <span><strong>Location:</strong> {selectedJob.location}</span>
-              {selectedJob.salary && (
-                <>
-                  <span>·</span>
+            <div className="space-y-2 text-xs text-slate-700 bg-[#F3F0E8] border border-[#E2DDD1] rounded-lg p-3.5">
+              <div className="flex flex-wrap gap-x-3 gap-y-1">
+                <span><strong>Source / Channel:</strong> {selectedJob.source_channel || selectedJob.company}</span>
+                {selectedJob.post_id && <span><strong>Post #:</strong> {selectedJob.post_id}</span>}
+                <span><strong>Posted:</strong> {formatPostDate(selectedJob.published_at)}</span>
+                <span><strong>Location:</strong> {selectedJob.location}</span>
+                {selectedJob.salary && (
                   <span className="font-semibold text-[#14532D]">{selectedJob.salary}</span>
-                </>
+                )}
+              </div>
+
+              {/* Direct Application Links & Extracted Contacts */}
+              <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#E2DDD1]">
+                {selectedJob.apply_url && (
+                  <a
+                    href={selectedJob.apply_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="px-2.5 py-1 rounded-md bg-[#14532D] text-white font-semibold flex items-center gap-1"
+                  >
+                    Direct Apply Link <ExternalLink className="w-3 h-3" />
+                  </a>
+                )}
+                {getWebPreviewUrl(selectedJob) && (
+                  <a
+                    href={getWebPreviewUrl(selectedJob)!}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="px-2.5 py-1 rounded-md bg-white border border-[#D3CCBC] text-[#142219] font-semibold flex items-center gap-1 hover:bg-[#EFEBE1]"
+                  >
+                    View Exact Post (Web) <ExternalLink className="w-3 h-3" />
+                  </a>
+                )}
+                {selectedJob.url && (
+                  <a
+                    href={selectedJob.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="px-2.5 py-1 rounded-md bg-white border border-[#D3CCBC] text-[#142219] font-medium flex items-center gap-1 hover:bg-[#EFEBE1]"
+                  >
+                    Open in Telegram <ExternalLink className="w-3 h-3" />
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    const ref = `${selectedJob.title}\nChannel: ${selectedJob.source_channel}\nPosted: ${formatPostDate(selectedJob.published_at)}\nPost Link: ${getWebPreviewUrl(selectedJob) || selectedJob.url || ''}${selectedJob.apply_url ? `\nApply: ${selectedJob.apply_url}` : ''}`;
+                    navigator.clipboard?.writeText(ref);
+                    showToast('Application reference copied to clipboard.');
+                  }}
+                  className="px-2.5 py-1 rounded-md bg-white border border-[#D3CCBC] text-slate-700 font-medium flex items-center gap-1 hover:bg-[#EFEBE1]"
+                >
+                  <Copy className="w-3 h-3" /> Copy Ref
+                </button>
+              </div>
+
+              {selectedJob.contacts && selectedJob.contacts.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5 pt-1.5">
+                  <span className="font-semibold text-slate-700">Contacts:</span>
+                  {selectedJob.contacts.map((c) => {
+                    const href = c.startsWith('@')
+                      ? `https://t.me/${c.slice(1)}`
+                      : c.includes('@')
+                      ? `mailto:${c}`
+                      : undefined;
+                    return href ? (
+                      <a
+                        key={c}
+                        href={href}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="px-2 py-0.5 rounded bg-white border border-[#BFD9C6] text-[#14532D] font-semibold hover:underline"
+                      >
+                        {c}
+                      </a>
+                    ) : (
+                      <span key={c} className="px-2 py-0.5 rounded bg-white border border-[#E2DDD1]">
+                        {c}
+                      </span>
+                    );
+                  })}
+                </div>
               )}
             </div>
 
@@ -949,14 +1046,14 @@ export default function App() {
               >
                 {selectedJob.status === 'applied' ? 'Applied ✓' : 'Mark Applied'}
               </button>
-              {selectedJob.url && (
+              {getBestApplyUrl(selectedJob) && (
                 <a
-                  href={selectedJob.url}
+                  href={getBestApplyUrl(selectedJob)!}
                   target="_blank"
                   rel="noreferrer"
                   className="flex-1 py-2.5 rounded-lg bg-[#14532D] hover:bg-[#0D381E] text-white text-xs font-semibold text-center flex items-center justify-center gap-1.5"
                 >
-                  Apply <ExternalLink className="w-3.5 h-3.5" />
+                  {selectedJob.apply_url ? 'Apply Direct' : 'Open Exact Post'} <ExternalLink className="w-3.5 h-3.5" />
                 </a>
               )}
             </div>
