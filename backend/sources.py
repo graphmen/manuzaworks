@@ -239,9 +239,35 @@ async def fetch_wwr_rss(client: httpx.AsyncClient) -> List[Dict[str, Any]]:
     return items
 
 
+async def _get_hh_token(client: httpx.AsyncClient) -> str:
+    """Return HH_ACCESS_TOKEN if set, otherwise exchange HH_CLIENT_ID + HH_CLIENT_SECRET for an app token."""
+    direct = os.getenv("HH_ACCESS_TOKEN", "").strip()
+    if direct:
+        return direct
+    cid = os.getenv("HH_CLIENT_ID", "").strip()
+    csec = os.getenv("HH_CLIENT_SECRET", "").strip()
+    if not (cid and csec):
+        return ""
+    try:
+        r = await client.post(
+            "https://api.hh.ru/token",
+            data={"grant_type": "client_credentials", "client_id": cid, "client_secret": csec},
+            headers={
+                "HH-User-Agent": "ManuzaWorks/1.0 (manuza3993@gmail.com)",
+                "Content-Type": "application/x-www-form-urlencoded",
+            },
+            timeout=15.0,
+        )
+        if r.status_code == 200:
+            return r.json().get("access_token", "").strip()
+    except Exception:
+        pass
+    return ""
+
+
 async def fetch_hh_ru(client: httpx.AsyncClient) -> List[Dict[str, Any]]:
-    """Official HeadHunter (hh.ru) API — remote GIS, Python, Data & React roles (requires free HH_ACCESS_TOKEN)."""
-    token = os.getenv("HH_ACCESS_TOKEN", "").strip()
+    """Official HeadHunter (hh.ru) API — remote GIS, Python, Data & React roles."""
+    token = await _get_hh_token(client)
     if not token:
         return []
 
