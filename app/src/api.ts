@@ -221,7 +221,7 @@ export async function saveSettings(payload: Partial<UserSettings>): Promise<User
 }
 
 async function getAllJobsRaw(): Promise<JobItem[]> {
-  const q = query(collection(db, 'jobs'), orderBy('match_score', 'desc'), limit(250));
+  const q = query(collection(db, 'jobs'), orderBy('match_score', 'desc'), limit(1000));
   const snap = await getDocs(q);
   return snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<JobItem, 'id'>) }));
 }
