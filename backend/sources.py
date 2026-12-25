@@ -247,21 +247,29 @@ async def _get_hh_token(client: httpx.AsyncClient) -> str:
     cid = os.getenv("HH_CLIENT_ID", "").strip()
     csec = os.getenv("HH_CLIENT_SECRET", "").strip()
     if not (cid and csec):
+        print("hh.ru skipped: neither HH_ACCESS_TOKEN nor HH_CLIENT_ID/HH_CLIENT_SECRET is set.")
         return ""
-    try:
-        r = await client.post(
-            "https://api.hh.ru/token",
-            data={"grant_type": "client_credentials", "client_id": cid, "client_secret": csec},
-            headers={
-                "HH-User-Agent": "ManuzaWorks/1.0 (manuza3993@gmail.com)",
-                "Content-Type": "application/x-www-form-urlencoded",
-            },
-            timeout=15.0,
-        )
-        if r.status_code == 200:
-            return r.json().get("access_token", "").strip()
-    except Exception:
-        pass
+    for token_url in ("https://api.hh.ru/token", "https://hh.ru/oauth/token"):
+        try:
+            r = await client.post(
+                token_url,
+                data={"grant_type": "client_credentials", "client_id": cid, "client_secret": csec},
+                headers={
+                    "HH-User-Agent": "ManuzaWorks/1.0 (manuza3993@gmail.com)",
+                    "User-Agent": "ManuzaWorks/1.0 (manuza3993@gmail.com)",
+                    "Content-Type": "application/x-www-form-urlencoded",
+                },
+                timeout=15.0,
+            )
+            if r.status_code == 200:
+                tok = r.json().get("access_token", "").strip()
+                if tok:
+                    print(f"hh.ru OAuth token obtained via {token_url}")
+                    return tok
+            else:
+                print(f"hh.ru token attempt ({token_url}) HTTP {r.status_code}: {r.text[:160]}")
+        except Exception as exc:
+            print(f"hh.ru token error ({token_url}): {exc}")
     return ""
 
 
@@ -273,6 +281,7 @@ async def fetch_hh_ru(client: httpx.AsyncClient) -> List[Dict[str, Any]]:
 
     hh_headers = {
         "HH-User-Agent": "ManuzaWorks/1.0 (manuza3993@gmail.com)",
+        "User-Agent": "ManuzaWorks/1.0 (manuza3993@gmail.com)",
         "Authorization": f"Bearer {token}",
     }
     queries = [
@@ -291,6 +300,7 @@ async def fetch_hh_ru(client: httpx.AsyncClient) -> List[Dict[str, Any]]:
                 timeout=15.0,
             )
             if r.status_code != 200:
+                print(f"hh.ru search '{q}' HTTP {r.status_code}: {r.text[:160]}")
                 continue
             for v in r.json().get("items", []):
                 sal = v.get("salary")
@@ -319,8 +329,10 @@ async def fetch_hh_ru(client: httpx.AsyncClient) -> List[Dict[str, Any]]:
                         "published_at": _parse_iso(v.get("published_at", "")),
                     }
                 )
-        except Exception:
+        except Exception as exc:
+            print(f"hh.ru search error '{q}': {exc}")
             continue
+    print(f"Fetched {len(items)} remote vacancies from HeadHunter (hh.ru).")
     return items
 
 
